@@ -10,6 +10,7 @@ const upload = multer({ storage });
 router
   .post("/", packingListController.createPackingList)
   .get("/", packingListController.getAllPackingLists)
+  .get("/type", packingListController.getAllPackingListsByType)
   .get("/:id", packingListController.getPackingListById)
   .put("/:id", packingListController.updatePackingList)
   .post(

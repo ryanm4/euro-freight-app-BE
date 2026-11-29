@@ -972,3 +972,155 @@ exports.updatePackingListStatus = async (req, res) => {
     connection.release();
   }
 };
+
+exports.getAllPackingListsByType = async (req, res) => {
+  try {
+    const { status, type } = req.query;
+
+    let query = `
+      SELECT
+          pl.id AS packing_list_id,
+          pl.packing_list_no,
+          c.name AS client_name,
+          m.name AS manufacturer_name,
+          f.name AS forwarder_name,
+          pl.date,
+          pl.gdn_id,
+          pl.grn_id,
+          gdn.gdn_no,
+          pl.ship_to,
+          pl.document_date,
+          pl.total_quantity,
+          pl.total_cartons,
+          pl.total_gross_weight_kg,
+          pl.total_net_weight_kg,
+          pl.total_cbm,
+          pl.total_volume,
+          pl.shipping_mode,
+          pl.status,
+          pl.created_by,
+          pl.created_on,
+          pl.updated_by,
+          pl.updated_on,
+
+          po.poNumber,
+          po.po_quantity
+
+      FROM freight_tracking_app.packing_list pl
+
+      LEFT JOIN freight_tracking_app.clients c
+          ON c.id = CAST(pl.client_id AS UNSIGNED)
+
+      LEFT JOIN freight_tracking_app.clients m
+          ON m.id = CAST(pl.manufacturer_id AS UNSIGNED)
+
+      LEFT JOIN freight_tracking_app.clients f
+          ON f.id = CAST(pl.forwarder_id AS UNSIGNED)
+
+      LEFT JOIN freight_tracking_app.goods_deliver_notes gdn
+          ON gdn.id = pl.gdn_id
+
+      LEFT JOIN (
+          SELECT
+              pli.shipment_id AS packing_list_id,
+              pli.poNumber,
+              SUM(pli.quantity) AS po_quantity
+          FROM freight_tracking_app.packing_list_items pli
+          GROUP BY pli.shipment_id, pli.poNumber
+      ) po
+          ON po.packing_list_id = pl.id
+    `;
+
+    const conditions = [];
+    const params = [];
+
+    // Filter by status
+    if (status) {
+      conditions.push("pl.status = ?");
+      params.push(status);
+    }
+
+    // Filter by shipping type
+    if (type) {
+      const shippingType = String(type).toUpperCase();
+
+      if (shippingType === "AIR") {
+        conditions.push("UPPER(pl.shipping_mode) = ?");
+        params.push("AIR");
+      } else if (shippingType === "FCL") {
+        conditions.push("UPPER(pl.shipping_mode) = ?");
+        params.push("FCL");
+      } else if (shippingType === "LCL") {
+        conditions.push("UPPER(pl.shipping_mode) = ?");
+        params.push("LCL");
+      } else {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid type. Allowed values: air, fcl, lcl",
+        });
+      }
+    }
+
+    // Apply filters
+    if (conditions.length > 0) {
+      query += ` WHERE ${conditions.join(" AND ")}`;
+    }
+
+    query += ` ORDER BY pl.id DESC`;
+
+    const [rows] = await db.query(query, params);
+
+    const map = new Map();
+
+    rows.forEach((r) => {
+      if (!map.has(r.packing_list_id)) {
+        map.set(r.packing_list_id, {
+          packing_list_id: r.packing_list_id,
+          packing_list_no: r.packing_list_no,
+          client_name: r.client_name,
+          manufacturer_name: r.manufacturer_name,
+          forwarder_name: r.forwarder_name,
+          gdn_id: r.gdn_id,
+          gdn_no: r.gdn_no,
+          grn_id: r.grn_id,
+          ship_to: r.ship_to,
+          date: r.date,
+          document_date: r.document_date,
+          total_quantity: r.total_quantity,
+          total_cartons: r.total_cartons,
+          total_gross_weight_kg: r.total_gross_weight_kg,
+          total_net_weight_kg: r.total_net_weight_kg,
+          total_cbm: r.total_cbm,
+          total_volume: r.total_volume,
+          status: r.status,
+          shipping_mode: r.shipping_mode,
+          created_by: r.created_by,
+          created_on: r.created_on,
+          updated_by: r.updated_by,
+          updated_on: r.updated_on,
+          purchase_orders: [],
+        });
+      }
+
+      if (r.poNumber) {
+        map.get(r.packing_list_id).purchase_orders.push({
+          po_number: r.poNumber,
+          po_id: null,
+          po_quantity: r.po_quantity,
+        });
+      }
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: Array.from(map.values()),
+    });
+  } catch (err) {
+    console.error("Error fetching packing lists:", err);
+
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
