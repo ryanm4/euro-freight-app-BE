@@ -89,6 +89,7 @@ exports.createGoodsReceiveNote = async (req, res) => {
         uom,
         cbm,
         volume,
+        weight,
       } = measurement;
 
       // Validate numeric fields only when provided
@@ -100,6 +101,7 @@ exports.createGoodsReceiveNote = async (req, res) => {
         total,
         cbm,
         volume,
+        weight,
       };
 
       for (const [field, value] of Object.entries(numericFields)) {
@@ -332,6 +334,7 @@ exports.createGoodsReceiveNote = async (req, res) => {
           uom,
           cbm,
           volume,
+          weight,
         } = measurement;
 
         await connection.query(
@@ -346,9 +349,10 @@ exports.createGoodsReceiveNote = async (req, res) => {
             total,
             uom,
             cbm,
-            volume
+            volume,
+            weight
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `,
           [
             grnId,
@@ -371,6 +375,7 @@ exports.createGoodsReceiveNote = async (req, res) => {
             cbm !== undefined && cbm !== "" ? Number(cbm) : null,
 
             volume !== undefined && volume !== "" ? Number(volume) : null,
+            weight !== undefined && weight !== "" ? Number(weight) : null,
           ],
         );
       }
@@ -478,6 +483,10 @@ exports.createGoodsReceiveNote = async (req, res) => {
           volume:
             measurement.volume !== undefined && measurement.volume !== ""
               ? Number(measurement.volume)
+              : null,
+          weight:
+            measurement.weight !== undefined && measurement.weight !== ""
+              ? Number(measurement.weight)
               : null,
         })),
 
@@ -611,6 +620,7 @@ exports.updateGoodsReceiveNote = async (req, res) => {
         uom,
         cbm,
         volume,
+        weight,
       } = measurement;
 
       const numericFields = {
@@ -621,6 +631,7 @@ exports.updateGoodsReceiveNote = async (req, res) => {
         total,
         cbm,
         volume,
+        weight,
       };
 
       for (const [field, value] of Object.entries(numericFields)) {
@@ -891,6 +902,7 @@ exports.updateGoodsReceiveNote = async (req, res) => {
           uom,
           cbm,
           volume,
+          weight,
         } = measurement;
 
         await connection.query(
@@ -905,9 +917,10 @@ exports.updateGoodsReceiveNote = async (req, res) => {
               total,
               uom,
               cbm,
-              volume
+              volume,
+              weight
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `,
           [
             grnId,
@@ -931,6 +944,8 @@ exports.updateGoodsReceiveNote = async (req, res) => {
             cbm !== undefined && cbm !== "" ? Number(cbm) : null,
 
             volume !== undefined && volume !== "" ? Number(volume) : null,
+
+            weight !== undefined && weight !== "" ? Number(weight) : null,
           ],
         );
       }
@@ -1039,6 +1054,10 @@ exports.updateGoodsReceiveNote = async (req, res) => {
           volume:
             measurement.volume !== undefined && measurement.volume !== ""
               ? Number(measurement.volume)
+              : null,
+          weight:
+            measurement.weight !== undefined && measurement.weight !== ""
+              ? Number(measurement.weight)
               : null,
         })),
 
@@ -1395,7 +1414,8 @@ exports.getGoodsReceiveNoteById = async (req, res) => {
           total,
           uom,
           cbm,
-          volume
+          volume,
+          weight
 
         FROM freight_tracking_app.grn_measurements
 

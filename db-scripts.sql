@@ -397,6 +397,7 @@ CREATE TABLE
         `uom` VARCHAR(45) NULL,
         `cbm` DECIMAL(10, 3) NULL,
         `volume` DECIMAL(10, 3) NULL,
+        `weight` DECIMAL(10,3) NULL,
         PRIMARY KEY (`id`),
         INDEX `grn_idx` (`grn_id` ASC) VISIBLE,
         CONSTRAINT `grn` FOREIGN KEY (`grn_id`) REFERENCES `freight_tracking_app`.`goods_receive_notes` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
