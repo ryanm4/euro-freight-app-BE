@@ -15,6 +15,7 @@ const authRoutes = require('./routes/auth/auth-route');
 const driverRoutes = require('./routes/drivers/driver-route');
 const wharfRoutes = require('./routes/wharf/wharf-route');
 const freightStaffRoutes = require('./routes/freight-staff/freight-staff-route');
+const portCodeRoutes = require('./routes/port-codes/port-codes-route');
 
 dotenv.config({ path: './config.env' });
 const port = process.env.PORT || 8000;
@@ -48,6 +49,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/drivers', driverRoutes);
 app.use('/api/v1/wharf', wharfRoutes);
 app.use('/api/v1/freight_staff', freightStaffRoutes);
+app.use('/api/v1/port_codes', portCodeRoutes);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);

@@ -397,7 +397,7 @@ CREATE TABLE
         `uom` VARCHAR(45) NULL,
         `cbm` DECIMAL(10, 3) NULL,
         `volume` DECIMAL(10, 3) NULL,
-        `weight` DECIMAL(10,3) NULL,
+        `weight` DECIMAL(10, 3) NULL,
         PRIMARY KEY (`id`),
         INDEX `grn_idx` (`grn_id` ASC) VISIBLE,
         CONSTRAINT `grn` FOREIGN KEY (`grn_id`) REFERENCES `freight_tracking_app`.`goods_receive_notes` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
@@ -412,4 +412,14 @@ CREATE TABLE
         PRIMARY KEY (`id`),
         INDEX `hbl_id_idx` (`hbl_id` ASC) VISIBLE,
         CONSTRAINT `hbl_id` FOREIGN KEY (`hbl_id`) REFERENCES `freight_tracking_app`.`hbl_hawb_tbl` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+    );
+
+CREATE TABLE
+    port_codes (
+        id INT NOT NULL AUTO_INCREMENT,
+        type ENUM ('SEA', 'AIR') NOT NULL,
+        code VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY unique_port_code (type, code)
     );
