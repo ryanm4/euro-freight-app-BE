@@ -24,7 +24,7 @@ const handlePortCodeError = (error, res, operation) => {
 
 exports.createPortCode = async (req, res) => {
   try {
-    const { type, code } = req.body;
+    const { type, code, name } = req.body;
 
     if (!isValidPortType(type) || typeof code !== "string" || !code.trim()) {
       return res.status(400).json({
@@ -41,9 +41,17 @@ exports.createPortCode = async (req, res) => {
       });
     }
 
+    const normalizedName = name.trim();
+    if (normalizedName.length > 255) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be 255 characters or fewer",
+      });
+    }
+
     const [result] = await db.query(
-      "INSERT INTO port_codes (type, code) VALUES (?, ?)",
-      [type, normalizedCode],
+      "INSERT INTO port_codes (type, code, name) VALUES (?, ?, ?)",
+      [type, normalizedCode, normalizedName],
     );
 
     return res.status(201).json({
@@ -53,6 +61,7 @@ exports.createPortCode = async (req, res) => {
         id: result.insertId,
         type,
         code: normalizedCode,
+        name: normalizedName,
       },
     });
   } catch (error) {
@@ -63,7 +72,7 @@ exports.createPortCode = async (req, res) => {
 exports.getAllPortCodes = async (req, res) => {
   try {
     const [rows] = await db.query(
-      "SELECT id, type, code, created_at FROM port_codes ORDER BY id DESC",
+      "SELECT id, type, code, name, created_at FROM port_codes ORDER BY id DESC",
     );
 
     return res.status(200).json({
@@ -87,7 +96,7 @@ exports.getPortCodeById = async (req, res) => {
     }
 
     const [rows] = await db.query(
-      "SELECT id, type, code, created_at FROM port_codes WHERE id = ?",
+      "SELECT id, type, code, name, created_at FROM port_codes WHERE id = ?",
       [id],
     );
 
@@ -110,7 +119,7 @@ exports.getPortCodeById = async (req, res) => {
 exports.updatePortCode = async (req, res) => {
   try {
     const { id } = req.params;
-    const { type, code } = req.body;
+    const { type, code, name } = req.body;
 
     if (!isValidId(id)) {
       return res.status(400).json({
@@ -134,9 +143,17 @@ exports.updatePortCode = async (req, res) => {
       });
     }
 
+    const normalizedName = name.trim();
+    if (normalizedName.length > 255) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be 255 characters or fewer",
+      });
+    }
+
     const [result] = await db.query(
-      "UPDATE port_codes SET type = ?, code = ? WHERE id = ?",
-      [type, normalizedCode, id],
+      "UPDATE port_codes SET type = ?, code = ?, name = ? WHERE id = ?",
+      [type, normalizedCode, normalizedName, id],
     );
 
     if (result.affectedRows === 0) {
