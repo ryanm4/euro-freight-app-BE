@@ -290,12 +290,17 @@ exports.createUser = async (req, res) => {
 
 exports.loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      password.length === 0
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Email and password are required",
+        message: "A valid email and password are required",
       });
     }
 
