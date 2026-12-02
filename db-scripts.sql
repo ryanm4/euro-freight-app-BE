@@ -423,3 +423,22 @@ CREATE TABLE
         PRIMARY KEY (id),
         UNIQUE KEY unique_port_code (type, code)
     );
+
+CREATE TABLE
+    flights (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        flight_number VARCHAR(50) NOT NULL,
+        airline VARCHAR(150) NOT NULL,
+        local_agent TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+CREATE TABLE
+    vessels (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        code VARCHAR(50) NOT NULL,
+        name VARCHAR(150) NOT NULL,
+        imo_no VARCHAR(20),
+        local_agent TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
