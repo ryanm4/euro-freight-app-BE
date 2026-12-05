@@ -181,6 +181,7 @@ CREATE TABLE
         `hbl_hawb_id` INT NOT NULL,
         `port` VARCHAR(45) NULL,
         `status` VARCHAR(45) NULL,
+        `eta` DATETIME NULL,
         `created_by` VARCHAR(45) NULL,
         `created_on` DATETIME NULL,
         `updated_by` VARCHAR(45) NULL,
