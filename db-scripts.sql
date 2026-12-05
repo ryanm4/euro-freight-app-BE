@@ -59,6 +59,28 @@ CREATE TABLE
     );
 
 CREATE TABLE
+    `freight_tracking_app`.`client_types` (
+        `id` INT NOT NULL AUTO_INCREMENT,
+        `name` VARCHAR(45) NOT NULL,
+        `status` VARCHAR(45) NULL,
+        `created_by` VARCHAR(45) NULL,
+        `created_on` DATETIME NULL,
+        `updated_by` VARCHAR(45) NULL,
+        `updated_on` DATETIME NULL,
+        PRIMARY KEY (`id`),
+        UNIQUE INDEX `name_UNIQUE` (`name` ASC) VISIBLE
+    );
+
+CREATE TABLE
+    `freight_tracking_app`.`client_client_types` (
+        `client_id` INT NOT NULL,
+        `client_type_id` INT NOT NULL,
+        PRIMARY KEY (`client_id`, `client_type_id`),
+        CONSTRAINT `fk_cct_client` FOREIGN KEY (`client_id`) REFERENCES `freight_tracking_app`.`clients` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_cct_client_type` FOREIGN KEY (`client_type_id`) REFERENCES `freight_tracking_app`.`client_types` (`id`)
+    );
+
+CREATE TABLE
     `freight_tracking_app`.`packing_list` (
         `id` INT NOT NULL AUTO_INCREMENT,
         `packing_list_no` VARCHAR(45) NULL,
