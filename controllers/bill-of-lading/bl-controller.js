@@ -464,6 +464,7 @@ exports.updateHBL = async (req, res) => {
       container_seal_no,
       onboard_date,
       total_freight_cost,
+      air_split_cargo,
 
       updated_by,
       ports = [],
@@ -836,19 +837,60 @@ exports.updateHBL = async (req, res) => {
     // 13. UPDATE AIR SPLIT CARGO
     // ============================================================
 
-    // Validate request data
     if (!Array.isArray(air_split_cargo)) {
       throw new Error("air_split_cargo must be an array");
     }
 
-    // Delete existing air split cargo entries for this HBL
+    const cargoValues = air_split_cargo.map((item, index) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new Error(`Invalid air split cargo entry at index ${index}`);
+      }
+
+      let cartonCount = item.carton_count;
+      if (
+        cartonCount === "" ||
+        cartonCount === undefined ||
+        cartonCount === null
+      ) {
+        cartonCount = null;
+      } else {
+        cartonCount = Number(cartonCount);
+        if (!Number.isInteger(cartonCount) || cartonCount < 0) {
+          throw new Error(
+            `carton_count at index ${index} must be a non-negative integer or null`,
+          );
+        }
+      }
+
+      const etaDate = item.eta_date || null;
+      if (etaDate !== null && Number.isNaN(Date.parse(etaDate))) {
+        throw new Error(`Invalid eta_date at index ${index}`);
+      }
+
+      return [id, etaDate, cartonCount];
+    });
+
     await connection.execute(
       `
-    DELETE FROM freight_tracking_app.hbl_air_split_cargo
-    WHERE hbl_id = ?
-  `,
+        DELETE FROM freight_tracking_app.hbl_air_split_cargo
+        WHERE hbl_id = ?
+      `,
       [id],
     );
+
+    if (cargoValues.length > 0) {
+      await connection.query(
+        `
+          INSERT INTO freight_tracking_app.hbl_air_split_cargo (
+            hbl_id,
+            eta_date,
+            carton_count
+          )
+          VALUES ?
+        `,
+        [cargoValues],
+      );
+    }
 
     // ============================================================
     // 13. COMMIT
